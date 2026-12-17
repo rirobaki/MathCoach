@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math with Rishabh</title>
+<meta name="description" content="A new math video every week — algebra, geometry, combinatorics, number theory and competition solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #f7f5f0; --surface: #fff; --ink: #1b1f2a; --muted: #5d6475; --line: #e4e0d6;
+    --accent: #2f4cdd; --accent-soft: #e8ecfd; --gold: #c98a1b; --gold-soft: #fbf1dc;
+    --danger: #c0392b; --ok: #0f8a6c;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20,24,40,.05), 0 6px 20px rgba(20,24,40,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Inter", "Noto Sans Devanagari", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  html[lang="hi"] body { font-family: "Noto Sans Devanagari", "Inter", system-ui, sans-serif; }
+  h1, h2, h3 { font-family: "Fraunces", "Noto Sans Devanagari", Georgia, serif; letter-spacing: -0.01em; }
+  html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3 { font-family: "Noto Sans Devanagari", serif; letter-spacing: 0; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+
+  /* ---------- Header ---------- */
+  header { position: sticky; top: 0; z-index: 30; background: rgba(247,245,240,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; border: 0; background: none; text-decoration: none; color: var(--ink); }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 18px; }
+  .brand-name { font-family: "Fraunces", "Noto Sans Devanagari", serif; font-weight: 700; font-size: 19px; }
+  .lang { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .lang button { border: 0; background: transparent; color: var(--muted); padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .lang button.active { background: var(--ink); color: #fff; }
+
+  /* ---------- Tabs with dropdowns ---------- */
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 10px; }
+  .tab { position: relative; }
+  .tab-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; background: transparent; padding: 8px 14px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
+  .tab-btn .swatch { width: 9px; height: 9px; border-radius: 50%; }
+  .tab-btn .caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; opacity: .7; transition: transform .2s; }
+  .tab-btn:hover, .tab.open .tab-btn { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .tab.current .tab-btn { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tab.open .caret { transform: rotate(180deg); }
+  .tab.comp .tab-btn { color: #7a5208; background: var(--gold-soft); border-color: #efd9a8; }
+  .tab.comp.current .tab-btn { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .dropdown { position: absolute; top: calc(100% + 6px); left: 0; min-width: 320px; max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 34px rgba(20,24,40,.16); padding: 6px; display: none; max-height: 70vh; overflow-y: auto; }
+  .tab.open { z-index: 100; }
+  .tab.open .dropdown { display: block; z-index: 100; }
+  .dd-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 8px; }
+  .dd-item:hover, .dd-item:focus-visible { background: var(--bg); outline: none; }
+  .dd-num { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .dd-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .dd-date { font-size: 12px; color: var(--muted); }
+  .dd-empty { padding: 14px 12px; color: var(--muted); font-size: 14px; }
+  .dd-all { display: block; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; margin-top: 4px; padding: 10px; font-size: 13px; font-weight: 600; color: var(--accent); text-align: left; }
+  .dd-all:hover { text-decoration: underline; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 48px 0 36px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 5px 12px; border-radius: 999px; margin-bottom: 18px; }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .hero h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.08; margin-bottom: 16px; }
+  .hero p.lead { font-size: 18px; color: var(--muted); max-width: 440px; }
+  .featured { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--line); }
+  .featured-body { padding: 18px 22px 22px; }
+  .featured-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); margin-bottom: 6px; }
+  html[lang="hi"] .featured-label { letter-spacing: 0; text-transform: none; font-size: 13px; }
+  .featured h2 { font-size: 22px; margin-bottom: 6px; line-height: 1.25; }
+  .featured p { color: var(--muted); font-size: 15px; }
+  .soon-art { aspect-ratio: 16/9; display: grid; place-items: center; background: linear-gradient(135deg,#1b1f2a,#3a4160); color: #fff; font-family: "Fraunces", serif; font-size: 64px; }
+
+  /* ---------- Thumbnails ---------- */
+  .thumb { position: relative; display: block; width: 100%; aspect-ratio: 16/9; border: 0; padding: 0; overflow: hidden; background: #ddd; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.92); width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.95); display: grid; place-items: center; opacity: 0; transition: opacity .2s, transform .2s; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+  .thumb .play::after { content: ""; margin-left: 4px; border-left: 16px solid var(--ink); border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+  .thumb:hover .play, .thumb:focus-visible .play { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+  /* ---------- Grid ---------- */
+  .library { padding: 24px 0 70px; }
+  .library-head { margin-bottom: 20px; }
+  .library-head h2 { font-size: 30px; }
+  .library-head .count { color: var(--muted); font-size: 15px; margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .card { background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(20,24,40,.06), 0 14px 30px rgba(20,24,40,.10); }
+  .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; }
+  .card h3 { font-size: 18px; line-height: 1.3; }
+  .card p { color: var(--muted); font-size: 14px; flex: 1; }
+  .meta { font-size: 13px; color: var(--muted); padding-top: 6px; border-top: 1px dashed var(--line); }
+  .empty { text-align: center; color: var(--muted); padding: 60px 20px; grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+  /* ---------- Modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(15,18,28,.78); display: none; place-items: center; z-index: 50; padding: 20px; }
+  .modal.open { display: grid; }
+  .modal-box { width: min(960px, 100%); background: #000; border-radius: 14px; overflow: hidden; position: relative; }
+  .modal-box .frame { aspect-ratio: 16/9; width: 100%; }
+  .modal-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .modal-info { background: var(--surface); padding: 16px 20px; }
+  .modal-info h3 { font-size: 20px; }
+  .modal-info p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .close { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 20px; line-height: 1; z-index: 2; color: var(--ink); }
+
+  footer { border-top: 1px solid var(--line); padding: 30px 0 36px; text-align: center; color: var(--muted); font-size: 14px; }
+  footer .credit { margin-top: 6px; font-weight: 600; color: var(--ink); font-family: "Inter", sans-serif; }
+
+  /* ---------- Host dashboard ---------- */
+  .host { max-width: 860px; margin: 0 auto; padding: 0 24px 60px; }
+  .host-top { display: flex; justify-content: space-between; align-items: center; height: 70px; gap: 12px; flex-wrap: wrap; }
+  .host-top .actions { display: flex; gap: 10px; align-items: center; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; margin-bottom: 22px; }
+  .panel h2 { font-size: 24px; margin-bottom: 6px; }
+  .panel > p { color: var(--muted); margin-bottom: 18px; font-size: 15px; }
+  .field { display: block; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+  .field small { font-weight: 400; color: var(--muted); }
+  .field input, .field select, .field textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-weight: 400; font-size: 15px; background: #fff; color: var(--ink); }
+  .field textarea { min-height: 80px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 16px; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 15px; text-decoration: none; color: var(--ink); }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary:disabled { opacity: .55; cursor: wait; }
+  .btn.small { padding: 6px 12px; font-size: 13px; }
+  .btn.danger { color: var(--danger); border-color: #efc9c4; }
+  .hint { font-size: 13px; font-weight: 500; margin-top: 5px; display: block; }
+  .hint.ok { color: var(--ok); } .hint.bad { color: var(--danger); }
+  .msg { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 500; }
+  .msg.ok { background: #e3f4ee; color: #0b5e4a; }
+  .msg.bad { background: #fbe9e7; color: #8e2a1f; }
+  .msg.info { background: var(--accent-soft); color: #22359c; }
+  details { margin-top: 18px; font-size: 14px; color: var(--muted); }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
+  .preview { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+  .preview img { width: 140px; border-radius: 8px; }
+  .m-group { margin-top: 18px; }
+  .m-group h3 { font-size: 17px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .m-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .m-row img { width: 96px; border-radius: 6px; flex: none; }
+  .m-row .m-text { flex: 1; min-width: 0; }
+  .m-row .m-title { font-weight: 600; font-size: 14px; }
+  .m-row .m-date { font-size: 12px; color: var(--muted); }
+  .m-none { font-size: 14px; color: var(--muted); padding: 6px 0 4px; }
+
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 30px; gap: 28px; } }
+  @media (max-width: 640px) {
+    .tab { position: static; } .tabs { position: relative; }
+    .dropdown { left: 0; right: 0; min-width: 0; max-width: none; }
+    .tab-btn { font-size: 14px; padding: 7px 11px; }
+    .brand-name { font-size: 16px; }
+    .row { grid-template-columns: 1fr; }
+    .m-row img { width: 72px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= PUBLIC SITE ======================= -->
+<div id="site">
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <button class="brand" data-home="1">
+          <span class="logo">∑</span>
+          <span class="brand-name" id="brandName"></span>
+        </button>
+        <div class="lang" role="group" aria-label="Language">
+          <button data-lang="en">English</button>
+          <button data-lang="hi">हिंदी</button>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow"></span></span>
+        <h1 data-i18n="heroTitle"></h1>
+        <p class="lead" data-i18n="heroLead"></p>
+      </div>
+      <div class="featured" id="featured"></div>
+    </section>
+
+    <section class="library" id="library">
+      <div class="library-head">
+        <h2 id="sectionTitle"></h2>
+        <div class="count" id="count"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div data-i18n="footerNote"></div>
+      <div class="credit">Website by Rishabh Jha</div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button class="close" id="closeModal" aria-label="Close">×</button>
+      <div class="frame" id="frame"></div>
+      <div class="modal-info"><h3 id="mTitle"></h3><p id="mDesc"></p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= HOST DASHBOARD (open with #host) ======================= -->
+<div id="hostPanel" class="host" hidden>
+  <div class="host-top">
+    <a class="brand" href="#"><span class="logo">∑</span><span class="brand-name">Host Dashboard</span></a>
+    <div class="actions">
+      <a class="btn small" href="#">← Back to site</a>
+      <button class="btn small" id="logoutBtn" hidden>Log out</button>
+    </div>
+  </div>
+
+  <div id="hostMsg" class="msg" hidden></div>
+
+  <!-- Login -->
+  <section class="panel" id="loginView">
+    <h2>Host login</h2>
+    <p>Only the owner of this website can add videos. Log in with a GitHub access token that is allowed to edit this site's repository. Students won't have one, so they can't change anything.</p>
+    <label class="field">GitHub repository <small>(username/repository-name)</small>
+      <input id="repoInput" placeholder="username/math-videos" autocomplete="off">
+    </label>
+    <label class="field">GitHub access token
+      <input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_…">
+    </label>
+    <label class="check"><input type="checkbox" id="rememberBox" checked> Keep me logged in on this device</label>
+    <button class="btn primary" id="loginBtn">Log in</button>
+    <details>
+      <summary>How do I get an access token?</summary>
+      <ol>
+        <li>On GitHub, click your profile picture → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Give it a name (e.g. "Math site") and pick an expiration date.</li>
+        <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick this website's repository.</li>
+        <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
+        <li>Click <b>Generate token</b>, copy it, and paste it above. Never share it with anyone.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="dashView" hidden>
+    <section class="panel">
+      <h2>Add a new video</h2>
+      <p>Upload your video to YouTube first (public or unlisted), then paste the link here.</p>
+      <form id="addForm">
+        <div class="row">
+          <label class="field">Subject tab <select id="fTab"></select></label>
+          <label class="field">Date <input id="fDate" type="date" required></label>
+        </div>
+        <label class="field">YouTube link
+          <input id="fLink" required placeholder="https://youtu.be/…" autocomplete="off">
+          <span class="hint" id="linkHint"></span>
+          <div class="preview" id="linkPreview"></div>
+        </label>
+        <label class="field">Hindi version YouTube link <small>(optional — only if you made a separate Hindi video)</small>
+          <input id="fLinkHi" placeholder="https://youtu.be/…" autocomplete="off">
+        </label>
+        <label class="field" id="sourceWrap">Competition name <small>(optional, e.g. AMC 10 2024 #18, IOQM, RMO)</small>
+          <input id="fSource" autocomplete="off">
+        </label>
+        <div class="row">
+          <label class="field">Title (English) <input id="fTitleEn" required></label>
+          <label class="field">Title (Hindi) <small>(optional)</small> <input id="fTitleHi"></label>
+        </div>
+        <div class="row">
+          <label class="field">Description (English) <small>(optional)</small> <textarea id="fDescEn"></textarea></label>
+          <label class="field">Description (Hindi) <small>(optional)</small> <textarea id="fDescHi"></textarea></label>
+        </div>
+        <button class="btn primary" type="submit" id="publishBtn">Publish video</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Your videos</h2>
+      <p>Everything currently on the website. Deleting removes it from the site (the video stays on YouTube).</p>
+      <div id="manageList"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* Site name (change if you like) */
+const SITE_NAME = { en: "Math with Rishabh", hi: "ऋषभ के साथ गणित" };
+
+const TEXT = {
+  en: {
+    eyebrow: "New video every week",
+    heroTitle: "Learn math, one great idea at a time.",
+    heroLead: "Pick a subject from the tabs above — algebra, geometry, combinatorics, number theory, or full solutions to competition questions.",
+    algebra: "Algebra", geometry: "Geometry", combinatorics: "Combinatorics", "number-theory": "Number Theory",
+    competition: "Competition Question Solutions",
+    latest: "Latest Videos",
+    videoOfWeek: "Video of the week",
+    firstSoon: "The first video is coming soon",
+    firstSoonSub: "Check back this week!",
+    seeAll: n => "See all " + n + " →",
+    count: n => n === 1 ? "1 video" : n + " videos",
+    noVideos: "No videos yet — coming soon!",
+    posted: "Posted",
+    footerNote: "A new math video every week.",
+    watch: "Watch"
+  },
+  hi: {
+    eyebrow: "हर हफ़्ते नया वीडियो",
+    heroTitle: "गणित सीखें, एक-एक बेहतरीन विचार के साथ।",
+    heroLead: "ऊपर दिए टैब से विषय चुनें — बीजगणित, ज्यामिति, कॉम्बिनेटरिक्स, संख्या सिद्धांत, या प्रतियोगिता प्रश्नों के पूरे हल।",
+    algebra: "बीजगणित", geometry: "ज्यामिति", combinatorics: "कॉम्बिनेटरिक्स", "number-theory": "संख्या सिद्धांत",
+    competition: "प्रतियोगिता प्रश्नों के हल",
+    latest: "नए वीडियो",
+    videoOfWeek: "इस हफ़्ते का वीडियो",
+    firstSoon: "पहला वीडियो जल्द आ रहा है",
+    firstSoonSub: "इस हफ़्ते फिर देखें!",
+    seeAll: n => "सभी " + n + " देखें →",
+    count: n => n + " वीडियो",
+    noVideos: "अभी कोई वीडियो नहीं — जल्द आ रहे हैं!",
+    posted: "प्रकाशित",
+    footerNote: "हर हफ़्ते एक नया गणित वीडियो।",
+    watch: "देखें"
+  }
+};
+
+const TABS = ["algebra", "geometry", "combinatorics", "number-theory", "competition"];
+const COLOR = { "algebra": "#2f4cdd", "geometry": "#0f8a6c", "combinatorics": "#b4436c", "number-theory": "#7a4fd0", "competition": "#c98a1b" };
+const DATA_FILE = "videos.json";
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v, persist = true) { try { (persist ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} }
+};
+function emptyData() { const o = {}; TABS.forEach(t => o[t] = []); return o; }
+function normalize(d) { const o = emptyData(); if (d && typeof d === "object") TABS.forEach(t => { if (Array.isArray(d[t])) o[t] = d[t]; }); return o; }
+function ytId(link) {
+  if (!link) return "";
+  link = String(link).trim();
+  const m = link.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(link) ? link : "";
+}
+
+/* =====================================================================
+   PUBLIC SITE
+   ===================================================================== */
+let lang = store.get("mathsite-lang") || "en";
+if (!TEXT[lang]) lang = "en";
+let VIDEOS = emptyData();
+let ALL = [];
+let currentTab = "home";
+let openTab = null;
+
+const t = k => TEXT[lang][k];
+const pick = o => (o && typeof o === "object") ? (o[lang] || o.en || "") : (o || "");
+const byDate = (a, b) => (b.date || "").localeCompare(a.date || "");
+const listFor = tab => ALL.filter(v => v.tab === tab).sort(byDate);
+function rebuild() { ALL = []; TABS.forEach(tab => VIDEOS[tab].forEach(v => ALL.push({ ...v, tab }))); }
+function videoId(v) { const y = v.youtube; return ytId(y && typeof y === "object" ? (y[lang] || y.en) : y); }
+function formatDate(d) {
+  const date = new Date(d + "T00:00:00");
+  if (isNaN(date)) return d || "";
+  return date.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-US", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function thumbHTML(v) {
+  const id = videoId(v);
+  return `<button class="thumb" data-open="${ALL.indexOf(v)}" aria-label="${esc(t("watch"))}: ${esc(pick(v.title))}">
+    ${id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">` : ""}<span class="play"></span></button>`;
+}
+function tagHTML(v) {
+  const c = COLOR[v.tab];
+  let h = `<span class="tag" style="background:${c}1f;color:${c}">${esc(t(v.tab))}</span>`;
+  if (v.source) h += `<span class="tag" style="background:#f1eee6;color:#5d6475">${esc(v.source)}</span>`;
+  return h;
+}
+
+function renderStatic() {
+  document.documentElement.lang = lang;
+  document.title = pick(SITE_NAME);
+  $("brandName").textContent = pick(SITE_NAME);
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+}
+function renderTabs() {
+  $("tabs").innerHTML = TABS.map(tab => {
+    const list = listFor(tab), c = COLOR[tab];
+    const items = list.length
+      ? list.map((v, i) => `
+          <button class="dd-item" data-open="${ALL.indexOf(v)}">
+            <span class="dd-num" style="background:${c}">${list.length - i}</span>
+            <span><span class="dd-title">${esc(pick(v.title))}</span><br><span class="dd-date">${esc(formatDate(v.date))}</span></span>
+          </button>`).join("") + `<button class="dd-all" data-show="${tab}">${esc(t("seeAll")(list.length))}</button>`
+      : `<div class="dd-empty">${esc(t("noVideos"))}</div>`;
+    const icon = tab === "competition" ? "🏆" : `<span class="swatch" style="background:${c}"></span>`;
+    return `<div class="tab ${tab === "competition" ? "comp" : ""} ${currentTab === tab ? "current" : ""} ${openTab === tab ? "open" : ""}">
+        <button class="tab-btn" data-toggle="${tab}" aria-expanded="${openTab === tab}">${icon}${esc(t(tab))}<span class="caret"></span></button>
+        <div class="dropdown" role="menu">${items}</div>
+      </div>`;
+  }).join("");
+}
+function renderFeatured() {
+  const v = [...ALL].sort(byDate)[0];
+  $("featured").innerHTML = v
+    ? `${thumbHTML(v)}<div class="featured-body"><div class="featured-label">★ ${esc(t("videoOfWeek"))}</div>
+         <h2>${esc(pick(v.title))}</h2><p>${esc(pick(v.description))}</p></div>`
+    : `<div class="soon-art">∑</div><div class="featured-body"><div class="featured-label">★ ${esc(t("videoOfWeek"))}</div>
+         <h2>${esc(t("firstSoon"))}</h2><p>${esc(t("firstSoonSub"))}</p></div>`;
+}
+function renderGrid() {
+  const list = currentTab === "home" ? [...ALL].sort(byDate) : listFor(currentTab);
+  $("sectionTitle").textContent = currentTab === "home" ? t("latest") : t(currentTab);
+  $("count").textContent = t("count")(list.length);
+  $("grid").innerHTML = list.length ? list.map(v => `
+    <article class="card">${thumbHTML(v)}
+      <div class="card-body">
+        <div class="tags">${tagHTML(v)}</div>
+        <h3>${esc(pick(v.title))}</h3>
+        ${pick(v.description) ? `<p>${esc(pick(v.description))}</p>` : `<p></p>`}
+        <div class="meta">${esc(t("posted"))} ${esc(formatDate(v.date))}</div>
+      </div>
+    </article>`).join("") : `<div class="empty">${esc(t("noVideos"))}</div>`;
+}
+function renderAll() { renderStatic(); renderTabs(); renderFeatured(); renderGrid(); }
+
+function openVideo(i) {
+  const v = ALL[i]; if (!v) return;
+  const id = videoId(v); if (!id) return;
+  $("frame").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(pick(v.title))}"></iframe>`;
+  $("mTitle").textContent = pick(v.title);
+  $("mDesc").textContent = pick(v.description);
+  $("modal").classList.add("open"); $("modal").setAttribute("aria-hidden", "false");
+}
+function closeVideo() { $("modal").classList.remove("open"); $("modal").setAttribute("aria-hidden", "true"); $("frame").innerHTML = ""; }
+
+async function loadPublic() {
+  try {
+    const r = await fetch(DATA_FILE + "?t=" + Date.now(), { cache: "no-store" });
+    if (r.ok) VIDEOS = normalize(await r.json());
+  } catch (e) { /* no videos yet */ }
+  rebuild(); renderAll();
+}
+
+document.addEventListener("click", e => {
+  if ($("site").hidden) return;
+  const open = e.target.closest("[data-open]");
+  if (open) { openTab = null; renderTabs(); return openVideo(+open.dataset.open); }
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) { openTab = openTab === toggle.dataset.toggle ? null : toggle.dataset.toggle; renderTabs(); return; }
+  const show = e.target.closest("[data-show]");
+  if (show) { currentTab = show.dataset.show; openTab = null; renderTabs(); renderGrid(); $("library").scrollIntoView({ behavior: "smooth" }); return; }
+  if (e.target.closest("[data-home]")) { currentTab = "home"; openTab = null; renderTabs(); renderGrid(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const lb = e.target.closest("[data-lang]");
+  if (lb) { lang = lb.dataset.lang; store.set("mathsite-lang", lang); renderAll(); return; }
+  if (openTab && !e.target.closest(".tab")) { openTab = null; renderTabs(); }
+});
+$("closeModal").addEventListener("click", closeVideo);
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeVideo(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeVideo(); if (openTab) { openTab = null; renderTabs(); } } });
+
+/* =====================================================================
+   HOST DASHBOARD  —  saves videos.json to your GitHub repo.
+   Only someone with a GitHub token that can write to the repo can publish.
+   ===================================================================== */
+const host = { token: "", repo: "", branch: "main", sha: null, data: emptyData(), ready: false };
+const TAB_LABEL = { "algebra": "Algebra", "geometry": "Geometry", "combinatorics": "Combinatorics", "number-theory": "Number Theory", "competition": "🏆 Competition Question Solutions" };
+
+function guessRepo() {
+  const h = location.hostname;
+  if (!h.endsWith(".github.io")) return "";
+  const owner = h.split(".")[0];
+  const seg = location.pathname.split("/").filter(Boolean)[0];
+  return owner + "/" + (seg && !seg.includes(".") ? seg : h);
+}
+function hostMsg(text, kind = "info") {
+  const m = $("hostMsg");
+  if (!text) { m.hidden = true; return; }
+  m.className = "msg " + kind; m.textContent = text; m.hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function toB64(str) {
+  const bytes = new TextEncoder().encode(str); let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function fromB64(b64) { return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0))); }
+function gh(path, opts = {}) {
+  return fetch("https://api.github.com" + path, {
+    ...opts,
+    cache: "no-store",
+    headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + host.token, "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) }
+  });
+}
+
+async function hostConnect() {
+  const r = await gh(`/repos/${host.repo}`);
+  if (r.status === 401) throw new Error("That access token isn't valid (or it has expired).");
+  if (r.status === 404) throw new Error(`Couldn't find "${host.repo}", or the token doesn't have access to it.`);
+  if (!r.ok) throw new Error("GitHub error (" + r.status + "). Please try again.");
+  const info = await r.json();
+  if (info.permissions && info.permissions.push === false) throw new Error("This account can't edit that repository.");
+  host.branch = info.default_branch || "main";
+  await hostLoadData();
+}
+async function hostLoadData() {
+  const r = await gh(`/repos/${host.repo}/contents/${DATA_FILE}?ref=${encodeURIComponent(host.branch)}`);
+  if (r.status === 404) { host.sha = null; host.data = emptyData(); }
+  else if (!r.ok) throw new Error("Couldn't read the video list (" + r.status + ").");
+  else { const j = await r.json(); host.sha = j.sha; host.data = normalize(JSON.parse(fromB64(j.content) || "{}")); }
+  host.ready = true;
+}
+async function hostSave(message) {
+  const body = { message, branch: host.branch, content: toB64(JSON.stringify(host.data, null, 2) + "\n") };
+  if (host.sha) body.sha = host.sha;
+  const r = await gh(`/repos/${host.repo}/contents/${DATA_FILE}`, { method: "PUT", body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) { await hostLoadData(); renderHost(); throw new Error("The video list changed somewhere else. I reloaded it — please try again."); }
+  if (r.status === 403 || r.status === 404) throw new Error("GitHub refused the change. Make sure your token has Contents: Read and write for this repository.");
+  if (!r.ok) throw new Error("Couldn't save (" + r.status + "). Please try again.");
+  const j = await r.json(); host.sha = j.content.sha;
+  VIDEOS = normalize(JSON.parse(JSON.stringify(host.data))); rebuild(); renderAll();
+}
+
+function renderHost() {
+  const loggedIn = !!host.token && host.ready;
+  $("loginView").hidden = loggedIn;
+  $("dashView").hidden = !loggedIn;
+  $("logoutBtn").hidden = !loggedIn;
+  if (!loggedIn) { $("repoInput").value = host.repo || guessRepo(); return; }
+
+  $("manageList").innerHTML = TABS.map(tab => {
+    const items = host.data[tab].map((v, i) => ({ v, i })).sort((a, b) => byDate(a.v, b.v));
+    const rows = items.length ? items.map(({ v, i }) => {
+      const y = v.youtube, id = ytId(y && typeof y === "object" ? y.en : y);
+      return `<div class="m-row">
+        ${id ? `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="">` : ""}
+        <div class="m-text"><div class="m-title">${esc(v.title?.en || "")}</div><div class="m-date">${esc(v.date || "")}${v.source ? " · " + esc(v.source) : ""}</div></div>
+        <button class="btn small danger" data-del="${tab}|${i}">Delete</button>
+      </div>`; }).join("") : `<div class="m-none">No videos yet.</div>`;
+    return `<div class="m-group"><h3><span style="width:10px;height:10px;border-radius:50%;background:${COLOR[tab]};display:inline-block"></span>${esc(TAB_LABEL[tab])} <small style="font-family:Inter;font-weight:500;color:var(--muted);font-size:13px">(${items.length})</small></h3>${rows}</div>`;
+  }).join("");
+}
+
+function route() {
+  const isHost = location.hash === "#host";
+  $("site").hidden = isHost;
+  $("hostPanel").hidden = !isHost;
+  if (isHost) {
+    document.title = "Host Dashboard";
+    document.documentElement.lang = "en";
+    renderHost();
+    if (host.token && !host.ready) {
+      hostMsg("Connecting to GitHub…");
+      hostConnect().then(() => { hostMsg(""); renderHost(); })
+        .catch(err => { hostMsg(err.message, "bad"); host.token = ""; renderHost(); });
+    }
+  } else { renderAll(); }
+}
+
+/* Login / logout */
+$("loginBtn").addEventListener("click", async () => {
+  const repo = $("repoInput").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/+$/, "");
+  const token = $("tokenInput").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return hostMsg("Enter the repository as username/repository-name.", "bad");
+  if (!token) return hostMsg("Paste your GitHub access token.", "bad");
+  host.repo = repo; host.token = token; host.ready = false;
+  $("loginBtn").disabled = true; hostMsg("Checking…");
+  try {
+    await hostConnect();
+    const persist = $("rememberBox").checked;
+    store.set("mathsite-repo", repo, true);
+    store.set("mathsite-token", token, persist);
+    $("tokenInput").value = "";
+    hostMsg("Logged in. You can add videos now.", "ok"); renderHost();
+  } catch (err) { host.token = ""; hostMsg(err.message, "bad"); }
+  $("loginBtn").disabled = false;
+});
+$("logoutBtn").addEventListener("click", () => {
+  store.del("mathsite-token");
+  host.token = ""; host.ready = false; host.sha = null; host.data = emptyData();
+  hostMsg("Logged out.", "info"); renderHost();
+});
+
+/* Add-video form */
+$("fTab").innerHTML = TABS.map(tab => `<option value="${tab}">${esc(TAB_LABEL[tab])}</option>`).join("");
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+$("fDate").value = today();
+function updateSourceField() { $("sourceWrap").hidden = $("fTab").value !== "competition"; }
+$("fTab").addEventListener("change", updateSourceField); updateSourceField();
+$("fLink").addEventListener("input", () => {
+  const v = $("fLink").value.trim(), id = ytId(v), hint = $("linkHint");
+  if (!v) { hint.textContent = ""; $("linkPreview").innerHTML = ""; return; }
+  if (id) { hint.textContent = "✓ YouTube video found"; hint.className = "hint ok"; $("linkPreview").innerHTML = `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="">`; }
+  else { hint.textContent = "That doesn't look like a YouTube link."; hint.className = "hint bad"; $("linkPreview").innerHTML = ""; }
+});
+
+$("addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const tab = $("fTab").value;
+  const link = $("fLink").value.trim(), linkHi = $("fLinkHi").value.trim();
+  if (!ytId(link)) return hostMsg("Please paste a valid YouTube link.", "bad");
+  if (linkHi && !ytId(linkHi)) return hostMsg("The Hindi version link isn't a valid YouTube link.", "bad");
+  const video = {
+    youtube: linkHi ? { en: link, hi: linkHi } : link,
+    date: $("fDate").value || today(),
+    title: { en: $("fTitleEn").value.trim(), hi: $("fTitleHi").value.trim() },
+    description: { en: $("fDescEn").value.trim(), hi: $("fDescHi").value.trim() }
+  };
+  if (tab === "competition" && $("fSource").value.trim()) video.source = $("fSource").value.trim();
+
+  const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Publishing…";
+  try {
+    await hostLoadData();
+    host.data[tab].unshift(video);
+    await hostSave(`Add video: ${video.title.en}`);
+    e.target.reset(); $("fDate").value = today(); updateSourceField();
+    $("linkHint").textContent = ""; $("linkPreview").innerHTML = "";
+    hostMsg(`Published "${video.title.en}" to ${TAB_LABEL[tab]}. Students will see it on the website within a minute or two.`, "ok");
+    renderHost();
+  } catch (err) {
+    hostMsg(err.message, "bad");
+    try { await hostLoadData(); renderHost(); } catch (e2) {}
+  }
+  btn.disabled = false; btn.textContent = "Publish video";
+});
+
+/* Delete */
+$("manageList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  const [tab, idx] = b.dataset.del.split("|"); const v = host.data[tab][+idx]; if (!v) return;
+  if (!confirm(`Remove "${v.title?.en || "this video"}" from the website?\n(It stays on YouTube.)`)) return;
+  b.disabled = true;
+  try {
+    host.data[tab].splice(+idx, 1);
+    await hostSave(`Remove video: ${v.title?.en || ""}`);
+    hostMsg(`Removed "${v.title?.en || "video"}".`, "ok"); renderHost();
+  } catch (err) { hostMsg(err.message, "bad"); try { await hostLoadData(); renderHost(); } catch (e2) {} }
+});
+
+/* ---------- Start ---------- */
+host.repo = store.get("mathsite-repo") || guessRepo();
+host.token = store.get("mathsite-token") || "";
+window.addEventListener("hashchange", route);
+loadPublic().then(route);
+</script>
+</body>
+</html>
