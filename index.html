@@ -28,7 +28,7 @@
   button { font: inherit; cursor: pointer; color: inherit; }
 
   /* ---------- Header ---------- */
-  header { position: sticky; top: 0; z-index: 30; background: rgba(247,245,240,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 30; background: #f7f5f0; border-bottom: 1px solid var(--line); }
   .topbar { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 16px; }
   .brand { display: flex; align-items: center; gap: 10px; border: 0; background: none; text-decoration: none; color: var(--ink); }
   .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 18px; }
@@ -95,15 +95,32 @@
   .card h3 { font-size: 18px; line-height: 1.3; }
   .card p { color: var(--muted); font-size: 14px; flex: 1; }
   .meta { font-size: 13px; color: var(--muted); padding-top: 6px; border-top: 1px dashed var(--line); }
+  .playlists { padding: 24px 0 10px; }
+  .pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 24px; }
+  .pl-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; }
+  .pl-frame { aspect-ratio: 16/9; background: #000; }
+  .pl-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .pl-body { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .yt-link { font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; }
+  .yt-link:hover { text-decoration: underline; }
+  .pl-body h3 { font-size: 19px; line-height: 1.3; }
+  .soon-art.play-art { cursor: pointer; border: 0; width: 100%; background: linear-gradient(135deg,#c98a1b,#e9b44c); font-size: 72px; }
   .empty { text-align: center; color: var(--muted); padding: 60px 20px; grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); }
 
   /* ---------- Modal ---------- */
   .modal { position: fixed; inset: 0; background: rgba(15,18,28,.78); display: none; place-items: center; z-index: 50; padding: 20px; }
   .modal.open { display: grid; }
-  .modal-box { width: min(960px, 100%); background: #000; border-radius: 14px; overflow: hidden; position: relative; }
-  .modal-box .frame { aspect-ratio: 16/9; width: 100%; }
+  .modal-box { width: min(960px, 100%); background: #000; position: relative; }
+  .modal-box .frame { aspect-ratio: 16/9; width: 100%; background: #000; }
   .modal-box iframe { width: 100%; height: 100%; border: 0; display: block; }
   .modal-info { background: var(--surface); padding: 16px 20px; }
+  .modal-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .nav-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 10px 18px; font-weight: 600; font-size: 15px; }
+  .nav-btn.next { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .nav-btn:disabled { opacity: .35; cursor: default; }
+  .m-pos { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .dd-head { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 10px 10px 4px; }
+  .grid-head { grid-column: 1 / -1; font-size: 22px; margin-top: 8px; }
   .modal-info h3 { font-size: 20px; }
   .modal-info p { color: var(--muted); font-size: 14px; margin-top: 4px; }
   .close { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 20px; line-height: 1; z-index: 2; color: var(--ink); }
@@ -191,6 +208,14 @@
       <div class="featured" id="featured"></div>
     </section>
 
+    <section class="playlists" id="playlists" hidden>
+      <div class="library-head">
+        <h2 data-i18n="playlistsTitle"></h2>
+        <div class="count" data-i18n="playlistHint"></div>
+      </div>
+      <div class="pl-grid" id="plGrid"></div>
+    </section>
+
     <section class="library" id="library">
       <div class="library-head">
         <h2 id="sectionTitle"></h2>
@@ -211,7 +236,14 @@
     <div class="modal-box" role="dialog" aria-modal="true">
       <button class="close" id="closeModal" aria-label="Close">×</button>
       <div class="frame" id="frame"></div>
-      <div class="modal-info"><h3 id="mTitle"></h3><p id="mDesc"></p></div>
+      <div class="modal-info">
+        <div class="modal-nav" id="modalNav" hidden>
+          <button class="nav-btn" id="prevBtn">◀ Previous</button>
+          <span class="m-pos" id="mPos"></span>
+          <button class="nav-btn next" id="nextBtn">Next ▶</button>
+        </div>
+        <h3 id="mTitle"></h3><p id="mDesc"></p>
+      </div>
     </div>
   </div>
 </div>
@@ -286,6 +318,23 @@
     </section>
 
     <section class="panel">
+      <h2>Playlists</h2>
+      <p>Paste a YouTube playlist link. Each video in the playlist appears on your site as its own video, sorted by the question number in its title (e.g. “प्रश्न 4” or “Question 4”). Any video you add to the playlist on YouTube shows up on the site by itself. The playlist must be Public or Unlisted (not Private).</p>
+      <form id="plForm">
+        <div class="row">
+          <label class="field">Subject tab <select id="pTab"></select></label>
+          <label class="field">Playlist link <input id="pLink" required placeholder="https://www.youtube.com/playlist?list=…" autocomplete="off"></label>
+        </div>
+        <div class="row">
+          <label class="field">Title (English) <input id="pTitleEn" required placeholder="e.g. Class 5–6 · Exam Solutions"></label>
+          <label class="field">Title (Hindi) <small>(optional)</small> <input id="pTitleHi" placeholder="e.g. कक्षा 5–6 · परीक्षा प्रश्नों के हल"></label>
+        </div>
+        <button class="btn primary" type="submit" id="plBtn">Add playlist</button>
+      </form>
+      <div id="plList" style="margin-top:18px"></div>
+    </section>
+
+    <section class="panel">
       <h2>Your videos</h2>
       <p>Everything currently on the website. Deleting removes it from the site (the video stays on YouTube).</p>
       <div id="manageList"></div>
@@ -313,7 +362,17 @@ const TEXT = {
     noVideos: "No videos yet — coming soon!",
     posted: "Posted",
     footerNote: "A new math video every week.",
-    watch: "Watch"
+    watch: "Watch",
+    playlistsTitle: "Exam Solution Playlists",
+    playlistHint: "Press play, then use the playlist button in the player to jump to any question.",
+    playlistLabel: "Playlist",
+    watchNow: "Press ▶ to watch the full playlist.",
+    openYT: "Video not playing? Watch on YouTube ↗",
+    next: "Next ▶", prev: "◀ Previous",
+    loading: "Loading videos…",
+    allVideosTitle: "All Videos",
+    startHere: "Start here",
+    startHereSub: "Press play, then use the Next button to go through every question."
   },
   hi: {
     eyebrow: "हर हफ़्ते नया वीडियो",
@@ -330,13 +389,43 @@ const TEXT = {
     noVideos: "अभी कोई वीडियो नहीं — जल्द आ रहे हैं!",
     posted: "प्रकाशित",
     footerNote: "हर हफ़्ते एक नया गणित वीडियो।",
-    watch: "देखें"
+    watch: "देखें",
+    playlistsTitle: "परीक्षा हल — प्लेलिस्ट",
+    playlistHint: "प्ले दबाएँ, फिर किसी भी प्रश्न पर जाने के लिए प्लेयर में प्लेलिस्ट बटन का उपयोग करें।",
+    playlistLabel: "प्लेलिस्ट",
+    watchNow: "पूरी प्लेलिस्ट देखने के लिए ▶ दबाएँ।",
+    openYT: "वीडियो नहीं चल रहा? YouTube पर देखें ↗",
+    next: "अगला ▶", prev: "◀ पिछला",
+    loading: "वीडियो लोड हो रहे हैं…",
+    allVideosTitle: "सभी वीडियो",
+    startHere: "यहाँ से शुरू करें",
+    startHereSub: "प्ले दबाएँ, फिर हर प्रश्न देखने के लिए 'अगला' बटन दबाएँ।"
   }
 };
 
 const TABS = ["algebra", "geometry", "combinatorics", "number-theory", "competition"];
 const COLOR = { "algebra": "#2f4cdd", "geometry": "#0f8a6c", "combinatorics": "#b4436c", "number-theory": "#7a4fd0", "competition": "#c98a1b" };
 const DATA_FILE = "videos.json";
+
+/* YouTube playlists shown on the site. You can also add/remove playlists
+   from the Host Dashboard (#host) — once you do, the dashboard's list is used. */
+const DEFAULT_PLAYLISTS = [
+  {
+    id: "PLJDKbK1JHn8w",
+    tab: "competition",
+    title: { en: "Class 3–4 · Exam Question Solutions", hi: "कक्षा 3–4 · परीक्षा प्रश्नों के हल" }
+  },
+  {
+    id: "PLL9OWnnOKzjM",
+    tab: "competition",
+    title: { en: "Class 5–6 · Exam Question Solutions", hi: "कक्षा 5–6 · परीक्षा प्रश्नों के हल" }
+  },
+  {
+    id: "PLDjHXhdlLiRQ",
+    tab: "competition",
+    title: { en: "Class 7–8 · Exam Question Solutions", hi: "कक्षा 7–8 · परीक्षा प्रश्नों के हल" }
+  }
+];
 
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -347,7 +436,19 @@ const store = {
   del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} }
 };
 function emptyData() { const o = {}; TABS.forEach(t => o[t] = []); return o; }
-function normalize(d) { const o = emptyData(); if (d && typeof d === "object") TABS.forEach(t => { if (Array.isArray(d[t])) o[t] = d[t]; }); return o; }
+function normalize(d) {
+  const o = emptyData();
+  if (d && typeof d === "object") TABS.forEach(t => { if (Array.isArray(d[t])) o[t] = d[t]; });
+  o.playlists = (d && Array.isArray(d.playlists)) ? d.playlists : JSON.parse(JSON.stringify(DEFAULT_PLAYLISTS));
+  return o;
+}
+function plId(s) {
+  s = String(s || "").trim();
+  const m = s.match(/[?&]list=([A-Za-z0-9_-]+)/);
+  if (m) return m[1];
+  return /^(PL|UU|OL|FL)[A-Za-z0-9_-]{8,}$/.test(s) ? s : "";
+}
+const plSrc = (id, autoplay) => `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(id)}&rel=0${autoplay ? "&autoplay=1" : ""}`;
 function ytId(link) {
   if (!link) return "";
   link = String(link).trim();
@@ -361,7 +462,7 @@ function ytId(link) {
    ===================================================================== */
 let lang = store.get("mathsite-lang") || "en";
 if (!TEXT[lang]) lang = "en";
-let VIDEOS = emptyData();
+let VIDEOS = normalize(null);
 let ALL = [];
 let currentTab = "home";
 let openTab = null;
@@ -369,23 +470,152 @@ let openTab = null;
 const t = k => TEXT[lang][k];
 const pick = o => (o && typeof o === "object") ? (o[lang] || o.en || "") : (o || "");
 const byDate = (a, b) => (b.date || "").localeCompare(a.date || "");
-const listFor = tab => ALL.filter(v => v.tab === tab).sort(byDate);
-function rebuild() { ALL = []; TABS.forEach(tab => VIDEOS[tab].forEach(v => ALL.push({ ...v, tab }))); }
+/* Order: your own dated uploads first (newest first), then playlist videos
+   grouped by playlist and sorted by question number (1, 2, 3 …). */
+function cmpVideos(a, b) {
+  const ap = a.group != null, bp = b.group != null;
+  if (!ap && !bp) return byDate(a, b);
+  if (ap !== bp) return ap ? 1 : -1;
+  if (a.group !== b.group) return a.group - b.group;
+  return a.order - b.order || a.pos - b.pos;
+}
+const listFor = tab => ALL.filter(v => v.tab === tab).sort(cmpVideos);
+const allSorted = () => [...ALL].sort(cmpVideos);
+
+/* ---------- Turning YouTube playlists into individual videos ---------- */
+const PL = {};   // playlistId -> { state: "loading" | "ok" | "error", items: [{ id, title }] }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function qNum(title) {
+  const m = String(title || "").match(/(?:प्रश्न|question|ques|q)\s*(?:no\.?|number|संख्या|नंबर|सं\.?)?\s*[:#.\-]?\s*(\d{1,3})/i);
+  return m ? +m[1] : null;
+}
+let ytApi = null;
+function loadYT() {
+  if (ytApi) return ytApi;
+  ytApi = new Promise((res, rej) => {
+    if (window.YT && window.YT.Player) return res(window.YT);
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(window.YT); };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => rej(new Error("YouTube API blocked"));
+    document.head.appendChild(s);
+    setTimeout(() => rej(new Error("YouTube API timeout")), 15000);
+  });
+  return ytApi;
+}
+function hiddenPlayer(playerVars) {
+  return new Promise((res, rej) => {
+    const box = document.createElement("div");
+    box.style.cssText = "position:absolute;left:-10000px;top:0;width:320px;height:180px;overflow:hidden";
+    const el = document.createElement("div"); box.appendChild(el); document.body.appendChild(box);
+    let done = false;
+    const p = new YT.Player(el, { width: 320, height: 180, playerVars: { ...playerVars, mute: 1, playsinline: 1 },
+      events: { onReady: () => { done = true; res({ p, box }); } } });
+    setTimeout(() => { if (!done) { box.remove(); rej(new Error("player timeout")); } }, 15000);
+  });
+}
+async function titleViaOembed(vid) {
+  try {
+    const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid));
+    if (r.ok) { const j = await r.json(); return j.title || ""; }
+  } catch (e) { /* not allowed from this browser — fall back below */ }
+  return "";
+}
+async function titleViaPlayer(p, vid) {
+  try {
+    p.cueVideoById(vid);
+    for (let k = 0; k < 30; k++) {
+      await sleep(200);
+      const d = p.getVideoData && p.getVideoData();
+      if (d && d.video_id === vid && d.title) return d.title;
+    }
+  } catch (e) {}
+  return "";
+}
+const plCacheKey = id => "mathsite-pl3-" + id;
+function cachedPlaylist(listId) {
+  try {
+    const c = JSON.parse(localStorage.getItem(plCacheKey(listId)) || "null");
+    if (c && Array.isArray(c.items) && c.items.length) return c.items;
+  } catch (e) {}
+  return null;
+}
+let ytQueue = Promise.resolve();   // read playlists one at a time (more reliable)
+function expandPlaylist(listId) {
+  const job = ytQueue.then(() => expandPlaylistNow(listId));
+  ytQueue = job.catch(() => {});
+  return job;
+}
+async function expandPlaylistNow(listId) {
+  const key = plCacheKey(listId);
+  await loadYT();
+  const { p, box } = await hiddenPlayer({ listType: "playlist", list: listId });
+  try {
+    let ids = null;
+    for (let k = 0; k < 50 && !(ids && ids.length); k++) { ids = p.getPlaylist && p.getPlaylist(); if (!(ids && ids.length)) await sleep(200); }
+    if (!ids || !ids.length) throw new Error("empty playlist");
+    const titles = await Promise.all(ids.map(titleViaOembed));
+    for (let i = 0; i < ids.length; i++) if (!titles[i]) titles[i] = await titleViaPlayer(p, ids[i]);
+    const items = ids.map((id, i) => ({ id, title: titles[i] || "" }));
+    try { if (items.every(x => x.title)) localStorage.setItem(key, JSON.stringify({ t: Date.now(), items })); } catch (e) {}
+    return items;
+  } finally {
+    try { p.destroy(); } catch (e) {}
+    box.remove();
+  }
+}
+function loadPlaylists() {
+  (VIDEOS.playlists || []).forEach(pl => {
+    const id = plId(pl.id); if (!id || PL[id]) return;
+    const saved = cachedPlaylist(id);
+    PL[id] = saved ? { state: "ok", items: saved } : { state: "loading", items: [] };
+    expandPlaylist(id)                       // always get the latest list from YouTube
+      .then(items => { PL[id] = { state: "ok", items }; })
+      .catch(() => { if (!saved) PL[id] = { state: "error", items: [] }; })
+      .finally(() => { rebuild(); renderAll(); refreshOpenPlayerNav(); });
+  });
+  rebuild(); renderAll();   // show any saved lists right away
+}
+function plState(tab) {   // what's still loading / failed for a tab
+  const pls = (VIDEOS.playlists || []).map((p, i) => ({ ...p, i })).filter(p => plId(p.id) && (tab === "home" || p.tab === tab));
+  return { loading: pls.some(p => (PL[plId(p.id)] || {}).state === "loading"),
+           failed: pls.filter(p => (PL[plId(p.id)] || {}).state === "error") };
+}
+
+function rebuild() {
+  ALL = [];
+  TABS.forEach(tab => VIDEOS[tab].forEach(v => ALL.push({ ...v, tab })));
+  (VIDEOS.playlists || []).forEach((pl, gi) => {
+    const st = PL[plId(pl.id)]; if (!st || st.state !== "ok") return;
+    st.items.forEach((x, k) => {
+      const n = qNum(x.title);
+      ALL.push({
+        youtube: x.id, tab: pl.tab || "competition", group: gi, groupTitle: pl.title, pos: k,
+        order: n != null ? n : 1000 + k, qn: n,
+        title: n != null ? { en: "Question " + n, hi: "प्रश्न " + n } : { en: x.title || "Video " + (k + 1), hi: x.title || "वीडियो " + (k + 1) },
+        description: { en: x.title, hi: x.title }
+      });
+    });
+  });
+}
 function videoId(v) { const y = v.youtube; return ytId(y && typeof y === "object" ? (y[lang] || y.en) : y); }
 function formatDate(d) {
   const date = new Date(d + "T00:00:00");
   if (isNaN(date)) return d || "";
   return date.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-US", { day: "numeric", month: "short", year: "numeric" });
 }
+const fullTitle = v => (v.group != null ? pick(v.groupTitle) + " · " : "") + pick(v.title);
 
 function thumbHTML(v) {
   const id = videoId(v);
-  return `<button class="thumb" data-open="${ALL.indexOf(v)}" aria-label="${esc(t("watch"))}: ${esc(pick(v.title))}">
+  return `<button class="thumb" data-open="${ALL.indexOf(v)}" aria-label="${esc(t("watch"))}: ${esc(fullTitle(v))}">
     ${id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">` : ""}<span class="play"></span></button>`;
 }
 function tagHTML(v) {
-  const c = COLOR[v.tab];
+  const c = COLOR[v.tab] || "#c98a1b";
   let h = `<span class="tag" style="background:${c}1f;color:${c}">${esc(t(v.tab))}</span>`;
+  if (v.group != null) h += `<span class="tag" style="background:#f1eee6;color:#5d6475">${esc(pick(v.groupTitle))}</span>`;
   if (v.source) h += `<span class="tag" style="background:#f1eee6;color:#5d6475">${esc(v.source)}</span>`;
   return h;
 }
@@ -399,14 +629,23 @@ function renderStatic() {
 }
 function renderTabs() {
   $("tabs").innerHTML = TABS.map(tab => {
-    const list = listFor(tab), c = COLOR[tab];
-    const items = list.length
-      ? list.map((v, i) => `
-          <button class="dd-item" data-open="${ALL.indexOf(v)}">
-            <span class="dd-num" style="background:${c}">${list.length - i}</span>
-            <span><span class="dd-title">${esc(pick(v.title))}</span><br><span class="dd-date">${esc(formatDate(v.date))}</span></span>
-          </button>`).join("") + `<button class="dd-all" data-show="${tab}">${esc(t("seeAll")(list.length))}</button>`
-      : `<div class="dd-empty">${esc(t("noVideos"))}</div>`;
+    const list = listFor(tab), c = COLOR[tab], st = plState(tab);
+    const dated = list.filter(v => v.group == null).length;
+    let lastGroup = null, html = "";
+    list.forEach((v, i) => {
+      if (v.group != null && v.group !== lastGroup) { lastGroup = v.group; html += `<div class="dd-head">${esc(pick(v.groupTitle))}</div>`; }
+      const num = v.group != null ? (v.qn != null ? v.qn : "▶") : (dated - i);
+      html += `<button class="dd-item" data-open="${ALL.indexOf(v)}">
+          <span class="dd-num" style="background:${c}">${num}</span>
+          <span><span class="dd-title">${esc(pick(v.title))}</span><br><span class="dd-date">${esc(v.group != null ? pick(v.groupTitle) : formatDate(v.date))}</span></span>
+        </button>`;
+    });
+    st.failed.forEach(p => { html += `<button class="dd-item" data-playlist="${p.i}"><span class="dd-num" style="background:${c}">▶</span>
+        <span><span class="dd-title">${esc(pick(p.title))}</span><br><span class="dd-date">${esc(t("playlistLabel"))}</span></span></button>`; });
+    if (st.loading) html += `<div class="dd-empty">${esc(t("loading"))}</div>`;
+    const items = (list.length || st.failed.length)
+      ? html + `<button class="dd-all" data-show="${tab}">${esc(t("seeAll")(list.length + st.failed.length))}</button>`
+      : (st.loading ? html : `<div class="dd-empty">${esc(t("noVideos"))}</div>`);
     const icon = tab === "competition" ? "🏆" : `<span class="swatch" style="background:${c}"></span>`;
     return `<div class="tab ${tab === "competition" ? "comp" : ""} ${currentTab === tab ? "current" : ""} ${openTab === tab ? "open" : ""}">
         <button class="tab-btn" data-toggle="${tab}" aria-expanded="${openTab === tab}">${icon}${esc(t(tab))}<span class="caret"></span></button>
@@ -415,36 +654,96 @@ function renderTabs() {
   }).join("");
 }
 function renderFeatured() {
-  const v = [...ALL].sort(byDate)[0];
+  const dated = ALL.filter(v => v.group == null).sort(byDate)[0];
+  const v = dated || allSorted()[0];
+  const failed = plState("home").failed[0];
   $("featured").innerHTML = v
-    ? `${thumbHTML(v)}<div class="featured-body"><div class="featured-label">★ ${esc(t("videoOfWeek"))}</div>
-         <h2>${esc(pick(v.title))}</h2><p>${esc(pick(v.description))}</p></div>`
+    ? `${thumbHTML(v)}<div class="featured-body"><div class="featured-label">★ ${esc(dated ? t("videoOfWeek") : t("startHere"))}</div>
+         <h2>${esc(fullTitle(v))}</h2><p>${esc(dated ? pick(v.description) : t("startHereSub"))}</p></div>`
+    : failed
+    ? `<button class="soon-art play-art" data-playlist="${failed.i}" aria-label="${esc(t("watch"))}">▶</button><div class="featured-body"><div class="featured-label">★ ${esc(t("playlistLabel"))}</div>
+         <h2>${esc(pick(failed.title))}</h2><p>${esc(t("watchNow"))}</p></div>`
     : `<div class="soon-art">∑</div><div class="featured-body"><div class="featured-label">★ ${esc(t("videoOfWeek"))}</div>
-         <h2>${esc(t("firstSoon"))}</h2><p>${esc(t("firstSoonSub"))}</p></div>`;
+         <h2>${esc(t(plState("home").loading ? "loading" : "firstSoon"))}</h2><p>${esc(plState("home").loading ? "" : t("firstSoonSub"))}</p></div>`;
+}
+/* Fallback only: if a playlist couldn't be read, show YouTube's playlist player for it */
+let plKey = "";
+function renderPlaylists() {
+  const pls = plState(currentTab).failed;
+  $("playlists").hidden = !pls.length;
+  const key = currentTab + "|" + pls.map(p => p.id).join(",");
+  if (key !== plKey) {
+    plKey = key;
+    $("plGrid").innerHTML = pls.map(p => `
+      <article class="pl-card">
+        <div class="pl-frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${plSrc(plId(p.id))}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen title="${esc(pick(p.title))}"></iframe></div>
+        <div class="pl-body"><h3 data-pl-title="${p.i}"></h3><a class="yt-link" href="https://www.youtube.com/playlist?list=${encodeURIComponent(plId(p.id))}" target="_blank" rel="noopener" data-yt-lbl></a></div>
+      </article>`).join("");
+  }
+  document.querySelectorAll("[data-pl-title]").forEach(el => el.textContent = pick((VIDEOS.playlists[+el.dataset.plTitle] || {}).title));
+  document.querySelectorAll("[data-yt-lbl]").forEach(el => el.textContent = t("openYT"));
 }
 function renderGrid() {
-  const list = currentTab === "home" ? [...ALL].sort(byDate) : listFor(currentTab);
-  $("sectionTitle").textContent = currentTab === "home" ? t("latest") : t(currentTab);
-  $("count").textContent = t("count")(list.length);
-  $("grid").innerHTML = list.length ? list.map(v => `
+  const list = currentTab === "home" ? allSorted() : listFor(currentTab);
+  const st = plState(currentTab);
+  $("sectionTitle").textContent = currentTab === "home" ? t("allVideosTitle") : t(currentTab);
+  $("count").textContent = st.loading && !list.length ? t("loading") : t("count")(list.length);
+  let lastGroup = null;
+  $("grid").innerHTML = list.length ? list.map(v => {
+    let head = "";
+    if (v.group != null && v.group !== lastGroup) { lastGroup = v.group; head = `<h3 class="grid-head">${esc(pick(v.groupTitle))}</h3>`; }
+    return head + `
     <article class="card">${thumbHTML(v)}
       <div class="card-body">
         <div class="tags">${tagHTML(v)}</div>
         <h3>${esc(pick(v.title))}</h3>
-        ${pick(v.description) ? `<p>${esc(pick(v.description))}</p>` : `<p></p>`}
-        <div class="meta">${esc(t("posted"))} ${esc(formatDate(v.date))}</div>
+        ${v.group == null && pick(v.description) ? `<p>${esc(pick(v.description))}</p>` : `<p></p>`}
+        ${v.date ? `<div class="meta">${esc(t("posted"))} ${esc(formatDate(v.date))}</div>` : ""}
       </div>
-    </article>`).join("") : `<div class="empty">${esc(t("noVideos"))}</div>`;
+    </article>`; }).join("") + (st.loading ? `<div class="empty">${esc(t("loading"))}</div>` : "")
+    : `<div class="empty">${esc(t(st.loading ? "loading" : "noVideos"))}</div>`;
+  $("library").hidden = !list.length && !st.loading && st.failed.length > 0;
+  renderPlaylists();
 }
 function renderAll() { renderStatic(); renderTabs(); renderFeatured(); renderGrid(); }
 
+/* ---------- Player with Previous / Next ---------- */
+let seq = [], seqPos = -1;
 function openVideo(i) {
   const v = ALL[i]; if (!v) return;
   const id = videoId(v); if (!id) return;
-  $("frame").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(pick(v.title))}"></iframe>`;
-  $("mTitle").textContent = pick(v.title);
-  $("mDesc").textContent = pick(v.description);
+  seq = listFor(v.tab).filter(x => x.group === v.group).map(x => ALL.indexOf(x));   // stay within the same class/playlist
+  seqPos = seq.indexOf(i);
+  $("frame").innerHTML = `<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen title="${esc(fullTitle(v))}"></iframe>`;
+  $("mTitle").textContent = fullTitle(v);
+  $("mDesc").textContent = v.group != null ? "" : pick(v.description);
+  $("prevBtn").textContent = t("prev"); $("nextBtn").textContent = t("next");
+  $("prevBtn").disabled = seqPos <= 0;
+  $("nextBtn").disabled = seqPos < 0 || seqPos >= seq.length - 1;
+  $("mPos").textContent = seqPos >= 0 ? `${seqPos + 1} / ${seq.length}` : "";
+  $("modalNav").hidden = seq.length < 2;
   $("modal").classList.add("open"); $("modal").setAttribute("aria-hidden", "false");
+}
+function openPlaylist(i) {
+  const p = (VIDEOS.playlists || [])[i]; if (!p || !plId(p.id)) return;
+  $("frame").innerHTML = `<iframe referrerpolicy="strict-origin-when-cross-origin" src="${plSrc(plId(p.id), true)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen title="${esc(pick(p.title))}"></iframe>`;
+  $("mTitle").textContent = pick(p.title);
+  $("mDesc").textContent = t("playlistHint");
+  $("modalNav").hidden = true;
+  $("modal").classList.add("open"); $("modal").setAttribute("aria-hidden", "false");
+}
+function refreshOpenPlayerNav() {
+  if (!$("modal").classList.contains("open") || seqPos < 0) return;
+  const cur = $("frame").querySelector("iframe"); if (!cur) return;
+  const m = cur.src.match(/embed\/([A-Za-z0-9_-]{11})/); if (!m) return;
+  const i = ALL.findIndex(v => videoId(v) === m[1]); if (i < 0) return;
+  const v = ALL[i];
+  seq = listFor(v.tab).filter(x => x.group === v.group).map(x => ALL.indexOf(x));
+  seqPos = seq.indexOf(i);
+  $("prevBtn").disabled = seqPos <= 0;
+  $("nextBtn").disabled = seqPos < 0 || seqPos >= seq.length - 1;
+  $("mPos").textContent = seqPos >= 0 ? `${seqPos + 1} / ${seq.length}` : "";
+  $("modalNav").hidden = seq.length < 2;
 }
 function closeVideo() { $("modal").classList.remove("open"); $("modal").setAttribute("aria-hidden", "true"); $("frame").innerHTML = ""; }
 
@@ -454,24 +753,36 @@ async function loadPublic() {
     if (r.ok) VIDEOS = normalize(await r.json());
   } catch (e) { /* no videos yet */ }
   rebuild(); renderAll();
+  loadPlaylists();
 }
 
 document.addEventListener("click", e => {
   if ($("site").hidden) return;
   const open = e.target.closest("[data-open]");
   if (open) { openTab = null; renderTabs(); return openVideo(+open.dataset.open); }
+  const pl = e.target.closest("[data-playlist]");
+  if (pl) { openTab = null; renderTabs(); return openPlaylist(+pl.dataset.playlist); }
   const toggle = e.target.closest("[data-toggle]");
   if (toggle) { openTab = openTab === toggle.dataset.toggle ? null : toggle.dataset.toggle; renderTabs(); return; }
   const show = e.target.closest("[data-show]");
-  if (show) { currentTab = show.dataset.show; openTab = null; renderTabs(); renderGrid(); $("library").scrollIntoView({ behavior: "smooth" }); return; }
+  if (show) {
+    currentTab = show.dataset.show; openTab = null; renderTabs(); renderGrid();
+    ($("library").hidden ? $("playlists") : $("library")).scrollIntoView({ behavior: "smooth" }); return;
+  }
   if (e.target.closest("[data-home]")) { currentTab = "home"; openTab = null; renderTabs(); renderGrid(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const lb = e.target.closest("[data-lang]");
   if (lb) { lang = lb.dataset.lang; store.set("mathsite-lang", lang); renderAll(); return; }
   if (openTab && !e.target.closest(".tab")) { openTab = null; renderTabs(); }
 });
+$("prevBtn").addEventListener("click", () => { if (seqPos > 0) openVideo(seq[seqPos - 1]); });
+$("nextBtn").addEventListener("click", () => { if (seqPos < seq.length - 1) openVideo(seq[seqPos + 1]); });
 $("closeModal").addEventListener("click", closeVideo);
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) closeVideo(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeVideo(); if (openTab) { openTab = null; renderTabs(); } } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeVideo(); if (openTab) { openTab = null; renderTabs(); } }
+  if ($("modal").classList.contains("open") && e.key === "ArrowRight" && !$("nextBtn").disabled && !$("modalNav").hidden) $("nextBtn").click();
+  if ($("modal").classList.contains("open") && e.key === "ArrowLeft" && !$("prevBtn").disabled && !$("modalNav").hidden) $("prevBtn").click();
+});
 
 /* =====================================================================
    HOST DASHBOARD  —  saves videos.json to your GitHub repo.
@@ -519,7 +830,7 @@ async function hostConnect() {
 }
 async function hostLoadData() {
   const r = await gh(`/repos/${host.repo}/contents/${DATA_FILE}?ref=${encodeURIComponent(host.branch)}`);
-  if (r.status === 404) { host.sha = null; host.data = emptyData(); }
+  if (r.status === 404) { host.sha = null; host.data = normalize(null); }
   else if (!r.ok) throw new Error("Couldn't read the video list (" + r.status + ").");
   else { const j = await r.json(); host.sha = j.sha; host.data = normalize(JSON.parse(fromB64(j.content) || "{}")); }
   host.ready = true;
@@ -541,6 +852,13 @@ function renderHost() {
   $("dashView").hidden = !loggedIn;
   $("logoutBtn").hidden = !loggedIn;
   if (!loggedIn) { $("repoInput").value = host.repo || guessRepo(); return; }
+
+  const pls = host.data.playlists || [];
+  $("plList").innerHTML = pls.length ? pls.map((p, i) => `<div class="m-row">
+      <div class="m-text"><div class="m-title">▶ ${esc(p.title?.en || "")}</div><div class="m-date">${esc(TAB_LABEL[p.tab] || p.tab)} · ${esc(p.id)}</div></div>
+      <a class="btn small" href="https://www.youtube.com/playlist?list=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Open</a>
+      <button class="btn small danger" data-pdel="${i}">Delete</button>
+    </div>`).join("") : `<div class="m-none">No playlists yet.</div>`;
 
   $("manageList").innerHTML = TABS.map(tab => {
     const items = host.data[tab].map((v, i) => ({ v, i })).sort((a, b) => byDate(a.v, b.v));
@@ -648,6 +966,36 @@ $("manageList").addEventListener("click", async e => {
     host.data[tab].splice(+idx, 1);
     await hostSave(`Remove video: ${v.title?.en || ""}`);
     hostMsg(`Removed "${v.title?.en || "video"}".`, "ok"); renderHost();
+  } catch (err) { hostMsg(err.message, "bad"); try { await hostLoadData(); renderHost(); } catch (e2) {} }
+});
+
+/* Playlists */
+$("pTab").innerHTML = TABS.map(tab => `<option value="${tab}" ${tab === "competition" ? "selected" : ""}>${esc(TAB_LABEL[tab])}</option>`).join("");
+$("plForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = plId($("pLink").value);
+  if (!id) return hostMsg("That doesn't look like a YouTube playlist link. It should contain “list=”.", "bad");
+  const p = { id, tab: $("pTab").value, title: { en: $("pTitleEn").value.trim(), hi: $("pTitleHi").value.trim() } };
+  const btn = $("plBtn"); btn.disabled = true; btn.textContent = "Adding…";
+  try {
+    await hostLoadData();
+    if (host.data.playlists.some(x => x.id === id)) throw new Error("That playlist is already on the site.");
+    host.data.playlists.push(p);
+    await hostSave(`Add playlist: ${p.title.en}`);
+    e.target.reset(); $("pTab").value = "competition";
+    hostMsg(`Added playlist "${p.title.en}". Students will see it within a minute or two.`, "ok"); renderHost();
+  } catch (err) { hostMsg(err.message, "bad"); }
+  btn.disabled = false; btn.textContent = "Add playlist";
+});
+$("plList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-pdel]"); if (!b) return;
+  const p = host.data.playlists[+b.dataset.pdel]; if (!p) return;
+  if (!confirm(`Remove the playlist "${p.title?.en || p.id}" from the website?\n(It stays on YouTube.)`)) return;
+  b.disabled = true;
+  try {
+    host.data.playlists.splice(+b.dataset.pdel, 1);
+    await hostSave(`Remove playlist: ${p.title?.en || p.id}`);
+    hostMsg("Playlist removed.", "ok"); renderHost();
   } catch (err) { hostMsg(err.message, "bad"); try { await hostLoadData(); renderHost(); } catch (e2) {} }
 });
 
